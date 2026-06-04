@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>小手扎花灯 点亮海丝城 | 课堂互动积分系统</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(135deg, #fff8ec 0%, #ffefda 100%);
+            font-family: 'Segoe UI', 'Roboto', 'Noto Sans CJK SC', '微软雅黑', system-ui, sans-serif;
+            margin: 0;
+            padding: 28px 24px;
+            min-height: 100vh;
+        }
+
+        /* 主容器左右两栏 */
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+
+        /* 左侧表格区 明亮温暖 */
+        .left-table-area {
+            flex: 2.6;
+            min-width: 280px;
+            background: #fffef7;
+            border-radius: 42px;
+            padding: 20px 16px;
+            box-shadow: 0 20px 35px rgba(150, 90, 20, 0.12);
+            border: 1px solid #ffeac4;
+        }
+
+        /* 表格主标题 - 去掉两侧花灯和竖线 */
+        .table-main-title {
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-top: -8px;
+            margin-bottom: 20px;
+            color: #c5611e;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #de6d2c, #f5a338);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: 2px 2px 8px rgba(220, 100, 20, 0.1);
+        }
+
+        /* 右侧荣耀榜同款暖色 */
+        .right-rank-area {
+            flex: 1.2;
+            min-width: 260px;
+            background: #fffef7;
+            border-radius: 42px;
+            padding: 20px 18px;
+            box-shadow: 0 12px 28px rgba(100, 65, 25, 0.12);
+            border: 1px solid #ffe0b2;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 表格样式：组别第一列，维度第一行 */
+        .interactive-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            text-align: center;
+            background: #fffffffb;
+            border-radius: 32px;
+            overflow: hidden;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.03);
+        }
+
+        .interactive-table th,
+        .interactive-table td {
+            border: 1px solid #f8deae;
+            padding: 14px 6px;
+            vertical-align: middle;
+            transition: background 0.1s;
+        }
+
+        /* 表头样式 */
+        .interactive-table th {
+            background: #ffe2b5;
+            color: #b44a17;
+            font-weight: 800;
+            font-size: 1rem;
+            letter-spacing: 1px;
+            border-bottom: 3px solid #ffce89;
+        }
+
+        /* 第一列组别单元格 */
+        .group-col {
+            background: #fff0df;
+            font-weight: 800;
+            color: #bc561f;
+            font-size: 1rem;
+        }
+
+        /* 每个维度单元格内灯笼容器 */
+        .lantern-box {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: nowrap;
+            padding: 6px 0;
+        }
+
+        /* ----------------- 自定义圆形红灯笼 + 黄灯穗 ----------------- */
+        .custom-lantern {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            width: 42px;
+            transition: transform 0.1s ease, opacity 0.2s;
+            opacity: 0;                /* 未点亮完全隐藏（灰色灯笼隐藏） */
+            transform: scale(0.95);
+        }
+
+        /* 点亮状态：完全显示，红色圆形 + 穗 */
+        .custom-lantern.lit {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* 圆形灯笼主体 */
+        .lantern-body {
+            width: 32px;
+            height: 32px;
+            background: radial-gradient(circle at 35% 30%, #ff6a4f, #da311c);
+            border-radius: 50%;
+            box-shadow: 0 4px 8px rgba(160, 40, 10, 0.3), inset 0 1px 2px rgba(255, 255, 200, 0.7);
+            transition: all 0.15s;
+            position: relative;
+        }
+
+        /* 灯笼顶部提线小环装饰 */
+        .lantern-body::before {
+            content: "";
+            position: absolute;
+            top: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 8px;
+            height: 6px;
+            background: #d4a259;
+            border-radius: 4px 4px 0 0;
+            box-shadow: inset 0 0 2px #aa6f2c;
+        }
+
+        /* 底部黄色灯穗 */
+        .lantern-tassel {
+            width: 6px;
+            height: 14px;
+            background: linear-gradient(to bottom, #f7d44a, #e6b422);
+            border-radius: 2px 2px 4px 4px;
+            margin-top: 2px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        /* 穗末梢小流苏 */
+        .lantern-tassel::after {
+            content: "";
+            position: absolute;
+            bottom: -3px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 8px;
+            height: 5px;
+            background: #f7bc45;
+            border-radius: 50%;
+            opacity: 0.8;
+        }
+
+        /* 鼠标悬浮时轻微放大 */
+        .custom-lantern:hover {
+            transform: scale(1.05);
+            transition: transform 0.1s;
+        }
+        .custom-lantern.lit:hover {
+            transform: scale(1.08);
+        }
+
+        /* 可点击单元格样式 */
+        .clickable-cell {
+            cursor: pointer;
+            background-color: #ffffff;
+        }
+        .clickable-cell:hover {
+            background-color: #fff7e9;
+        }
+
+        /* 右侧荣耀榜 */
+        .rank-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #c26226;
+            border-bottom: 2px solid #ffd99e;
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+        }
+        .rank-header span {
+            font-size: 1.7rem;
+        }
+
+        .rank-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            flex: 1;
+        }
+
+        .rank-item {
+            background: #fff7ea;
+            margin: 9px 0;
+            border-radius: 60px;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.1s;
+            border-left: 8px solid #ffbc6e;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+        }
+
+        .rank-item.first-rank {
+            background: #fff1df;
+            border-left: 8px solid #f7b241;
+            box-shadow: 0 3px 8px rgba(247,178,65,0.2);
+        }
+
+        .rank-number {
+            background: #e7ca9b;
+            width: 30px;
+            height: 30px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 40px;
+            color: #593d1b;
+            font-weight: bold;
+            font-size: 0.85rem;
+            margin-right: 12px;
+        }
+
+        .rank-group {
+            flex: 2;
+            color: #8b471a;
+            font-weight: 700;
+        }
+
+        .rank-score {
+            background: #ffe0b5;
+            padding: 4px 14px;
+            border-radius: 40px;
+            color: #bc501a;
+            font-weight: 800;
+        }
+
+        /* 颁奖按钮 */
+        .award-btn {
+            background: linear-gradient(115deg, #ffb347, #ff8c2c);
+            border: none;
+            width: 100%;
+            padding: 13px 0;
+            font-size: 1.15rem;
+            font-weight: bold;
+            color: white;
+            border-radius: 48px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 6px 14px rgba(210, 100, 20, 0.3);
+            margin: 20px 0 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .award-btn:hover {
+            background: linear-gradient(115deg, #ffa131, #ff7818);
+            transform: scale(0.97);
+        }
+
+        /* 奖杯展示区 - 融入圆形灯笼 + 黄穗 */
+        .trophy-area {
+            background: #fff6e8;
+            border-radius: 38px;
+            text-align: center;
+            padding: 18px 12px;
+            transition: all 0.25s;
+            border: 1px solid #ffd5a0;
+            margin-top: 6px;
+        }
+        .trophy-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        /* 奖杯区域的自定义灯笼 (圆形+穗) */
+        .award-lantern-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 6px;
+        }
+        .award-lantern {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 48px;
+            opacity: 1;
+            transform: scale(1);
+        }
+        .award-lantern .lantern-body {
+            width: 36px;
+            height: 36px;
+        }
+        .award-lantern .lantern-tassel {
+            height: 16px;
+            width: 7px;
+        }
+        .trophy-icon-cup {
+            font-size: 48px;
+            filter: drop-shadow(2px 6px 10px rgba(0,0,0,0.15));
+            margin: 0 6px;
+        }
+        .trophy-text {
+            font-size: 1.4rem;
+            font-weight: 800;
+            background: linear-gradient(145deg, #cc7629, #f0a13a);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        .champion-name {
+            background: #ffecce;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #b45016;
+            box-shadow: inset 0 0 0 1px #ffe1b3;
+        }
+        .hidden-award {
+            display: none;
+        }
+        .visible-award {
+            display: block;
+            animation: gentleRise 0.35s ease-out;
+        }
+
+        @keyframes gentleRise {
+            0% { opacity: 0; transform: translateY(12px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 响应式 */
+        @media (max-width: 760px) {
+            body { padding: 16px; }
+            .main-container { gap: 20px; }
+            .custom-lantern { width: 34px; }
+            .lantern-body { width: 26px; height: 26px; }
+            .lantern-tassel { height: 10px; width: 5px; }
+            .lantern-box { gap: 10px; }
+            .interactive-table th, .interactive-table td { padding: 8px 4px; }
+            .rank-item { padding: 6px 10px; }
+            .table-main-title { font-size: 1.3rem; }
+            .award-lantern { width: 36px; }
+            .award-lantern .lantern-body { width: 28px; height: 28px; }
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 28px;
+            font-size: 0.75rem;
+            color: #d69044;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+<div class="main-container">
+    <!-- 左侧表格区域：包含标题 + 积分表 -->
+    <div class="left-table-area">
+        <!-- 表格主标题（无花灯、无竖线） -->
+        <div class="table-main-title">
+            小手扎花灯 点亮海丝城课堂积分表
+        </div>
+        <table class="interactive-table" id="mainScoreTable">
+            <thead id="tableHead"></thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+
+    <!-- 右侧荣耀榜 + 非遗颁奖 -->
+    <div class="right-rank-area">
+        <div class="rank-header">
+            <span>🏅</span> 小组荣耀榜 <span>✨</span>
+        </div>
+        <div id="rankContainer">
+            <ul class="rank-list" id="rankList">
+                <li style="text-align:center;color:#b96f38;">积分实时排序中...</li>
+            </ul>
+        </div>
+        <button id="showAwardButton" class="award-btn">🏆 非遗传承颁奖 🏆</button>
+        <div id="awardDisplayBox" class="trophy-area hidden-award"></div>
+    </div>
+</div>
+<footer>🌸 圆形红灯笼·黄灯穗 | 每格3盏隐藏花灯，点击依次点亮，积分实时累计 🌸</footer>
+
+<script>
+    // ---------- 配置 ----------
+    const GROUPS_NUM = 8;               // 8个小组 (第1组 ~ 第8组)
+    const DIMENSIONS = ["会表达", "会思考", "会协作", "会倾听"];   // 4个维度
+    const LANTERNS_PER_GRID = 3;        // 每格3个灯笼
+
+    // 数据结构：groupLights[groupIdx][dimIdx] = 已点亮个数 (0 ~ 3)
+    let groupLights = [];
+    let groupTotalScores = new Array(GROUPS_NUM).fill(0);
+
+    // DOM 元素
+    const tableHead = document.getElementById('tableHead');
+    const tableBody = document.getElementById('tableBody');
+    const rankListEl = document.getElementById('rankList');
+    const awardBtn = document.getElementById('showAwardButton');
+    const awardBox = document.getElementById('awardDisplayBox');
+
+    // ---------- 更新小组总分 ----------
+    function updateTotalScores() {
+        for (let g = 0; g < GROUPS_NUM; g++) {
+            let sum = 0;
+            for (let d = 0; d < DIMENSIONS.length; d++) {
+                sum += groupLights[g][d];
+            }
+            groupTotalScores[g] = sum;
+        }
+    }
+
+    // ---------- 渲染右侧排名 (实时积分排序) ----------
+    function renderRanking() {
+        let rankData = [];
+        for (let i = 0; i < GROUPS_NUM; i++) {
+            rankData.push({ idx: i, score: groupTotalScores[i] });
+        }
+        rankData.sort((a, b) => {
+            if (a.score !== b.score) return b.score - a.score;
+            return a.idx - b.idx;
+        });
+
+        if (!rankListEl) return;
+        rankListEl.innerHTML = '';
+
+        rankData.forEach((item, pos) => {
+            const groupNumber = item.idx + 1;
+            const score = item.score;
+            const rank = pos + 1;
+            const isFirst = (rank === 1);
+
+            const li = document.createElement('li');
+            li.className = `rank-item ${isFirst ? 'first-rank' : ''}`;
+
+            const rankSpan = document.createElement('div');
+            rankSpan.className = 'rank-number';
+            rankSpan.innerText = rank;
+
+            const groupSpan = document.createElement('div');
+            groupSpan.className = 'rank-group';
+            groupSpan.innerText = `第 ${groupNumber} 组`;
+
+            const scoreSpan = document.createElement('div');
+            scoreSpan.className = 'rank-score';
+            scoreSpan.innerText = `${score} 分`;
+
+            li.appendChild(rankSpan);
+            li.appendChild(groupSpan);
+            li.appendChild(scoreSpan);
+
+            if (isFirst && score > 0) {
+                const cupMini = document.createElement('span');
+                cupMini.innerText = '🏅';
+                cupMini.style.marginLeft = '8px';
+                cupMini.style.fontSize = '1rem';
+                li.appendChild(cupMini);
+            }
+            rankListEl.appendChild(li);
+        });
+
+        if (rankData.length === 0) {
+            rankListEl.innerHTML = '<li style="text-align:center;">暂无小组数据</li>';
+        }
+    }
+
+    // 创建一个圆形红灯笼+黄穗的DOM元素 (未点亮状态 opacity=0)
+    function createLanternElement() {
+        const lanternDiv = document.createElement('div');
+        lanternDiv.className = 'custom-lantern';
+        const body = document.createElement('div');
+        body.className = 'lantern-body';
+        const tassel = document.createElement('div');
+        tassel.className = 'lantern-tassel';
+        lanternDiv.appendChild(body);
+        lanternDiv.appendChild(tassel);
+        return lanternDiv;
+    }
+
+    // 创建一个始终显示的红灯笼（用于奖杯区域，不附带点击积分功能）
+    function createStaticLantern() {
+        const lanternDiv = document.createElement('div');
+        lanternDiv.className = 'award-lantern';
+        const body = document.createElement('div');
+        body.className = 'lantern-body';
+        const tassel = document.createElement('div');
+        tassel.className = 'lantern-tassel';
+        lanternDiv.appendChild(body);
+        lanternDiv.appendChild(tassel);
+        return lanternDiv;
+    }
+
+    // 刷新某个格子内所有灯笼的可见性 (基于点亮数量)
+    function refreshGridLights(groupIdx, dimIdx) {
+        const cell = document.querySelector(`.grid-cell[data-group='${groupIdx}'][data-dim='${dimIdx}']`);
+        if (!cell) return;
+        const container = cell.querySelector('.lantern-box');
+        if (!container) return;
+        const lanterns = container.querySelectorAll('.custom-lantern');
+        const litCount = groupLights[groupIdx][dimIdx];
+        for (let i = 0; i < lanterns.length; i++) {
+            if (i < litCount) {
+                lanterns[i].classList.add('lit');
+            } else {
+                lanterns[i].classList.remove('lit');
+            }
+        }
+    }
+
+    // 刷新整个表格UI
+    function refreshAllGrids() {
+        for (let g = 0; g < GROUPS_NUM; g++) {
+            for (let d = 0; d < DIMENSIONS.length; d++) {
+                refreshGridLights(g, d);
+            }
+        }
+    }
+
+    // 核心：点亮某个小组特定维度的一盏新灯笼
+    function lightOneLantern(groupIdx, dimIdx) {
+        if (groupIdx < 0 || groupIdx >= GROUPS_NUM) return false;
+        if (dimIdx < 0 || dimIdx >= DIMENSIONS.length) return false;
+        const current = groupLights[groupIdx][dimIdx];
+        if (current >= LANTERNS_PER_GRID) return false;
+
+        groupLights[groupIdx][dimIdx] = current + 1;
+        updateTotalScores();
+        refreshGridLights(groupIdx, dimIdx);
+        renderRanking();
+        return true;
+    }
+
+    // 点击单元格的事件委托
+    function onGridClick(event) {
+        let targetCell = event.target.closest('.grid-cell');
+        if (!targetCell) return;
+
+        const groupAttr = targetCell.getAttribute('data-group');
+        const dimAttr = targetCell.getAttribute('data-dim');
+        if (groupAttr === null || dimAttr === null) return;
+
+        const groupIdx = parseInt(groupAttr, 10);
+        const dimIdx = parseInt(dimAttr, 10);
+        if (isNaN(groupIdx) || isNaN(dimIdx)) return;
+
+        const success = lightOneLantern(groupIdx, dimIdx);
+        if (!success) {
+            targetCell.style.transform = 'scale(0.98)';
+            setTimeout(() => { if(targetCell) targetCell.style.transform = ''; }, 130);
+        } else {
+            targetCell.style.backgroundColor = '#fff2df';
+            setTimeout(() => {
+                if(targetCell) targetCell.style.backgroundColor = '';
+            }, 150);
+        }
+    }
+
+    // ---------- 构建表格: 组别行，维度列，每格3个圆形红灯笼+黄穗，表头组别无花灯 ----------
+    function buildTable() {
+        if (!tableHead || !tableBody) return;
+
+        // 1. 构建表头 (组别列不带花灯图标)
+        tableHead.innerHTML = '';
+        const headerRow = document.createElement('tr');
+        const thGroup = document.createElement('th');
+        thGroup.innerText = '组别';   // 去掉花灯图标
+        thGroup.style.fontSize = '1rem';
+        headerRow.appendChild(thGroup);
+
+        for (let d = 0; d < DIMENSIONS.length; d++) {
+            const thDim = document.createElement('th');
+            thDim.innerText = DIMENSIONS[d];
+            thDim.style.fontWeight = 'bold';
+            headerRow.appendChild(thDim);
+        }
+        tableHead.appendChild(headerRow);
+
+        // 2. 构建表格主体
+        tableBody.innerHTML = '';
+        for (let g = 0; g < GROUPS_NUM; g++) {
+            const tr = document.createElement('tr');
+            const tdGroup = document.createElement('td');
+            tdGroup.className = 'group-col';
+            tdGroup.innerText = `第 ${g+1} 组`;
+            tdGroup.style.fontWeight = 'bold';
+            tr.appendChild(tdGroup);
+
+            for (let d = 0; d < DIMENSIONS.length; d++) {
+                const td = document.createElement('td');
+                td.className = 'clickable-cell grid-cell';
+                td.setAttribute('data-group', g);
+                td.setAttribute('data-dim', d);
+
+                const lanternContainer = document.createElement('div');
+                lanternContainer.className = 'lantern-box';
+
+                for (let l = 0; l < LANTERNS_PER_GRID; l++) {
+                    const lantern = createLanternElement();
+                    lanternContainer.appendChild(lantern);
+                }
+                td.appendChild(lanternContainer);
+                tr.appendChild(td);
+            }
+            tableBody.appendChild(tr);
+        }
+
+        refreshAllGrids();
+
+        const table = document.getElementById('mainScoreTable');
+        if (table) {
+            table.removeEventListener('click', onGridClick);
+            table.addEventListener('click', onGridClick);
+        }
+    }
+
+    // ---------- 数据模型初始化 ----------
+    function initData() {
+        groupLights = [];
+        for (let g = 0; g < GROUPS_NUM; g++) {
+            groupLights[g] = [];
+            for (let d = 0; d < DIMENSIONS.length; d++) {
+                groupLights[g][d] = 0;
+            }
+        }
+        updateTotalScores();
+    }
+
+    // ---------- 奖杯功能: 获取当前第一名小组 ----------
+    function getCurrentFirstGroups() {
+        if (groupTotalScores.length === 0) return [];
+        let maxScore = Math.max(...groupTotalScores);
+        let winners = [];
+        for (let i = 0; i < GROUPS_NUM; i++) {
+            if (groupTotalScores[i] === maxScore) {
+                winners.push(i+1);
+            }
+        }
+        return winners;
+    }
+
+    // 展示非遗传承奖 (融入圆形红灯笼+黄穗)
+    function displayAwardByRank() {
+        const winners = getCurrentFirstGroups();
+        if (winners.length === 0) {
+            awardBox.innerHTML = `<div class="trophy-card"><div class="trophy-icon-cup">🏮</div><div style="font-size:0.9rem;">暂无小组积分数据</div></div>`;
+            awardBox.classList.remove('hidden-award');
+            awardBox.classList.add('visible-award');
+            return;
+        }
+
+        let championText = '';
+        if (winners.length === 1) {
+            championText = `第 ${winners[0]} 组`;
+        } else {
+            championText = winners.map(g => `第 ${g} 组`).join(' · ');
+        }
+
+        const leftLantern = createStaticLantern();
+        const rightLantern = createStaticLantern();
+
+        const awardCardDiv = document.createElement('div');
+        awardCardDiv.className = 'trophy-card';
+
+        const lanternGroup = document.createElement('div');
+        lanternGroup.className = 'award-lantern-group';
+        lanternGroup.appendChild(leftLantern);
+        
+        const cupSpan = document.createElement('span');
+        cupSpan.className = 'trophy-icon-cup';
+        cupSpan.innerText = '🏆';
+        lanternGroup.appendChild(cupSpan);
+        
+        lanternGroup.appendChild(rightLantern);
+        
+        const awardText = document.createElement('div');
+        awardText.className = 'trophy-text';
+        awardText.innerText = '非遗传承奖';
+        
+        const championDiv = document.createElement('div');
+        championDiv.className = 'champion-name';
+        championDiv.innerHTML = `🏅 ${championText} 🏅`;
+        
+        const subNote = document.createElement('div');
+        subNote.style.fontSize = '0.75rem';
+        subNote.style.marginTop = '6px';
+        subNote.innerText = '花灯匠心 · 点亮海丝';
+        
+        awardCardDiv.appendChild(lanternGroup);
+        awardCardDiv.appendChild(awardText);
+        awardCardDiv.appendChild(championDiv);
+        awardCardDiv.appendChild(subNote);
+        
+        awardBox.innerHTML = '';
+        awardBox.appendChild(awardCardDiv);
+        awardBox.classList.remove('hidden-award');
+        awardBox.classList.add('visible-award');
+    }
+
+    // 右侧面板初始化
+    function initRightPanel() {
+        renderRanking();
+        awardBox.classList.remove('visible-award');
+        awardBox.classList.add('hidden-award');
+        awardBox.innerHTML = '';
+        if (awardBtn) {
+            awardBtn.removeEventListener('click', displayAwardByRank);
+            awardBtn.addEventListener('click', displayAwardByRank);
+        }
+    }
+
+    // ------------- 整体启动 -----------------
+    function init() {
+        initData();
+        buildTable();
+        initRightPanel();
+        renderRanking();
+    }
+
+    init();
+</script>
+</body>
+</html>
